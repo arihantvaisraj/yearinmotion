@@ -169,6 +169,10 @@ button,select,input{font:inherit}
 .btn:hover{border-color:var(--ink)}
 select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .status{font-size:14px;color:var(--mute);margin:12px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;background:var(--bg)}
+.seg button{min-height:38px;min-width:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:600;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
 .drop.done{border-style:solid;border-color:#12a150;background:color-mix(in srgb,#12a150 10%,transparent)}
 .drop.done svg{color:#12a150}
 .drop.done strong{color:#0d8a43}
@@ -204,6 +208,7 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
       <div class="row">
         <label for="year" style="font-weight:600">Year</label>
         <select id="year"></select>
+        <div class="seg" role="group" aria-label="Units"><button type="button" id="uKm" aria-pressed="true">km</button><button type="button" id="uMi" aria-pressed="false">mi</button></div>
         <button class="btn" id="demo" type="button">Use sample data</button>
       </div>
       <p class="status" id="status">Showing sample data from a made-up hybrid athlete.</p>
@@ -418,22 +423,24 @@ const illFor=t=>/Hike/i.test(t)?'summit':/Walk/i.test(t)?'steps':/Run/i.test(t)?
 const TYPEILL={'The Hybrid':'pulse','The Road Runner':'shoe','The Iron Regular':'barbell','The Explorer':'compass','The Wheel Turner':'bike','The Team Player':'goal','The All-Rounder':'medal'};
 const ill=(k,cls='',raw)=>`<div class="ill ${cls}" aria-hidden="true"><svg viewBox="0 0 200 200" width="100%" height="100%" style="display:block">${raw||ILL[k]}</svg></div>`;
 const fields=['f-cobalt','f-sun','f-pink','f-mint','f-night','f-tomato'];
+let UNIT=(()=>{try{const v=localStorage.getItem('yim-unit');if(v==='km'||v==='mi')return v}catch(e){}return/^en-US/i.test(navigator.language||'')?'mi':'km'})();
+const K=v=>UNIT==='mi'?v*0.621371:v,KU=()=>UNIT==='mi'?'mi':'km',M=v=>UNIT==='mi'?v*3.28084:v,MU=()=>UNIT==='mi'?'ft':'m';
 const dlong=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 const hshort=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
-const summary=s=>{const L=s.longRun&&s.longRun.km>=5?[fmt(s.longRun.km,1)+' km','longest run']:s.far.km>=5?[fmt(s.far.km,1)+' km','longest outing']:[hshort(s.big.sec),'biggest session'];
-  const second=s.km>=5?[fmt(s.km)+' km','covered']:s.elev>=96?[fmt(s.elev)+' m','climbed']:[fmt(s.hours/s.weeks,1)+' h','per week'];
+const summary=s=>{const L=s.longRun&&s.longRun.km>=5?[fmt(K(s.longRun.km),1)+' '+KU(),'longest run']:s.far.km>=5?[fmt(K(s.far.km),1)+' '+KU(),'longest outing']:[hshort(s.big.sec),'biggest session'];
+  const second=s.km>=5?[fmt(K(s.km))+' '+KU(),'covered']:s.elev>=96?[fmt(M(s.elev))+' '+MU(),'climbed']:[fmt(s.hours/s.weeks,1)+' h','per week'];
   return[[fmt(s.hours)+' h','moving'],second,[String(s.n),'activities'],[String(s.activeDays),'active days'],[s.streak+(s.streak===1?' day':' days'),'best streak'],L]};
 const cardsFor=s=>{const C=[];const who=SAMPLE?'Sam’s':NAME?esc(NAME)+'’s':'Your';
   C.push({k:String(s.year),t:`${who} year in motion`,ill:'track',top:1,big:{n:s.n,txt:String(s.n)},p:[`<b>activities logged</b> across ${s.activeDays} active days.`],foot:SAMPLE?'Sam is a made-up sample athlete. Load your export to see your own year.':'Tap to start'});
   C.push({k:'Time in motion',t:'You moved for',ill:'watch',top:1,big:{n:s.hours,txt:fmt(s.hours),unit:'hours'},p:[`That’s about ${fmt(s.hours/s.weeks,1)} hours a week, every week.`]});
-  if(s.km>=5)C.push({k:'Distance',t:'You covered',ill:'route',big:{n:s.km,txt:fmt(s.km),unit:'km'},p:[`${s.dist?`Further than <b>${esc(s.dist[0])}</b>. `:''}Or ${fmt(s.marathons,1)} marathons, back to back.`]});
-  if(s.elev>=96)C.push({k:'Elevation',t:'You climbed',ill:'peaks',big:{n:s.elev,txt:fmt(s.elev),unit:'m'},p:[`That’s ${fmt(s.elev/s.high[1],1)} ${esc(s.high[0])} stacked up.`]});
+  if(s.km>=5)C.push({k:'Distance',t:'You covered',ill:'route',big:{n:K(s.km),txt:fmt(K(s.km)),unit:KU()},p:[`${s.dist?`Further than <b>${esc(s.dist[0])}</b>. `:''}Or ${fmt(s.marathons,1)} marathons, back to back.`]});
+  if(s.elev>=96)C.push({k:'Elevation',t:'You climbed',ill:'peaks',big:{n:M(s.elev),txt:fmt(M(s.elev)),unit:MU()},p:[`That’s ${fmt(s.elev/s.high[1],1)} ${esc(s.high[0])} stacked up.`]});
   C.push({k:'Your mix',t:'Where the hours went',x:{mix:s.mix.slice(0,5)}});
   C.push({k:'Rhythm',t:`${MON[s.bestMonth]} was your month`,p:[`${fmt(s.months[s.bestMonth])} hours, more than any other month. You showed up most on <b>${s.favDay}</b>.`],x:{months:s.months,best:s.bestMonth}});
   const y=s.year,cells=[],st0=local(s.streakStart),st1=local(s.streakEnd);for(let d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){cells.push(s.dayKeys.has(dkey(d))?(d>=st0&&d<=st1?2:1):0)}
   C.push({k:'Consistency',t:'Longest streak',big:{n:s.streak,txt:String(s.streak),unit:s.streak===1?'day':'days'},p:[`${dshort(s.streakStart)} to ${dshort(s.streakEnd)}, without a day off.`],x:{days:cells}});
-  const b=s.big;C.push({k:'Biggest day',t:esc(b.name||label(b.type)),ill:illFor(b.type),big:{txt:hm(b.sec),small:1},p:[`${esc(label(b.type))} on ${dlong(b.date)}${b.km>=1?`, ${fmt(b.km,1)} km`:''}${b.elev>=50?` and ${fmt(b.elev)} m of climbing`:''}.`],foot:s.far!==b&&s.far.km>=1?`Longest distance: ${fmt(s.far.km,1)} km, ${esc(s.far.name||label(s.far.type))}`:''});
-  const L=s.longRun;if(L&&L.km>=10&&L!==b)C.push({k:'Longest run',t:esc(L.name||'Long run'),ill:'road',big:{n:L.km,txt:fmt(L.km,1),unit:'km'},p:[`${dlong(L.date)}, in ${hm(L.sec)}${L.km>=42?'. A full marathon.':L.km>=21?'. Half-marathon territory.':'.'}`]});
+  const b=s.big;C.push({k:'Biggest day',t:esc(b.name||label(b.type)),ill:illFor(b.type),big:{txt:hm(b.sec),small:1},p:[`${esc(label(b.type))} on ${dlong(b.date)}${b.km>=1?`, ${fmt(K(b.km),1)} ${KU()}`:''}${b.elev>=50?` and ${fmt(M(b.elev))} ${MU()} of climbing`:''}.`],foot:s.far!==b&&s.far.km>=1?`Longest distance: ${fmt(K(s.far.km),1)} ${KU()}, ${esc(s.far.name||label(s.far.type))}`:''});
+  const L=s.longRun;if(L&&L.km>=10&&L!==b)C.push({k:'Longest run',t:esc(L.name||'Long run'),ill:'road',big:{n:K(L.km),txt:fmt(K(L.km),1),unit:KU()},p:[`${dlong(L.date)}, in ${hm(L.sec)}${L.km>=42?'. A full marathon.':L.km>=21?'. Half-marathon territory.':'.'}`]});
   C.push({k:'Your type',t:s.type[0],tb:1,ill:TYPEILL[s.type[0]]||'medal',top:1,p:[s.type[1]],badge:s.when});
   C.push({k:`${s.year} in motion${SAMPLE?' · Sample':NAME?' · '+esc(NAME):''}`,t:s.type[0],raw:yearRing(s.months,s.bestMonth),top:1,x:{sum:summary(s)}});
   const meta=SAMPLE?`Sample · ${s.year}`:(NAME?esc(NAME)+' · ':'')+s.year;
@@ -472,6 +479,8 @@ const obs=()=>{if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(
 
 const setYears=pref=>{const ys=[...new Set(ACTS.map(a=>a.date.getFullYear()))].sort((a,b)=>b-a);$('year').innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join('');const now=new Date().getFullYear();$('year').value=String(ys.includes(pref)?pref:ys.includes(now)?now:ys[0])};
 $('year').onchange=render;
+const setUnit=u=>{UNIT=u;try{localStorage.setItem('yim-unit',u)}catch(e){}$('uKm').setAttribute('aria-pressed',u==='km');$('uMi').setAttribute('aria-pressed',u==='mi');if(S){const keep=idx;render();go(keep)}};
+$('uKm').onclick=()=>setUnit('km');$('uMi').onclick=()=>setUnit('mi');$('uKm').setAttribute('aria-pressed',UNIT==='km');$('uMi').setAttribute('aria-pressed',UNIT==='mi');
 const status=(t,err)=>{$('status').textContent=t;$('status').classList.toggle('err',!!err)};
 
 const DZ0=$('drop').innerHTML;
