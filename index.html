@@ -228,8 +228,8 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
 .ill.top{bottom:auto;top:14%}
 .ill svg{position:absolute;inset:0;width:100%;height:100%}
 .card>*:not(.ill){position:relative}
-.stamp{position:absolute;z-index:3;top:24px;right:14px;padding:3px 9px;border-radius:999px;background:#111;color:#fff;font-size:12px;font-weight:700;display:none}
-.is-sample .stamp{display:block}
+.card>.meta{position:absolute;top:22px;right:14px;font-size:12px;font-weight:600;opacity:.75;white-space:nowrap}
+.card>.meta.pill{opacity:1;padding:3px 9px;border-radius:999px;background:#111;color:#fff;font-weight:700}
 .mix{display:grid;gap:9px;margin-top:auto}
 .mix div{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:clamp(13px,3.4cqw,15px)}
 .mix span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
@@ -260,7 +260,7 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
   <section class="stage" aria-label="Your year story">
     <div class="note" role="status">This is a sample athlete, not you <button type="button" id="noteLoad">Load your export</button></div>
     <div class="phone" id="phone">
-      <div class="bars" id="bars"></div><span class="stamp">Sample</span>
+      <div class="bars" id="bars"></div>
       <div class="reel" id="reel" tabindex="0" aria-live="polite"></div>
       <button class="tap l" id="tapL" aria-label="Previous card"></button>
       <button class="tap r" id="tapR" aria-label="Next card"></button>
@@ -401,8 +401,9 @@ const cardsFor=s=>{const C=[];const who=SAMPLE?'Sam’s':NAME?esc(NAME)+'’s':'
   const L=s.longRun;if(L&&L.km>=10&&L!==b)C.push({k:'Longest run',t:esc(L.name||'Long run'),ill:'road',big:{n:L.km,txt:fmt(L.km,1),unit:'km'},p:[`${dlong(L.date)}, in ${hm(L.sec)}${L.km>=42?'. A full marathon.':L.km>=21?'. Half-marathon territory.':'.'}`]});
   C.push({k:'Your type',t:s.type[0],tb:1,ill:TYPEILL[s.type[0]]||'medal',top:1,p:[s.type[1]],badge:s.when});
   C.push({k:`${s.year} in motion${SAMPLE?' · Sample':NAME?' · '+esc(NAME):''}`,t:s.type[0],raw:yearRing(s.months,s.bestMonth),top:1,x:{sum:summary(s)}});
-  return C.map((c,i)=>({...c,f:fields[i%fields.length]}))};
-const cardHTML=c=>{let h=c.ill||c.raw?ill(c.ill,c.top?'top':'',c.raw):'';h+=`<p class="k">${c.k}</p>`;if(!c.tb)h+=`<h2>${c.t}</h2>`;
+  const meta=SAMPLE?`Sample · ${s.year}`:(NAME?esc(NAME)+' · ':'')+s.year;
+  return C.map((c,i)=>({...c,f:fields[i%fields.length],meta:i===0||i===C.length-1?'':meta}))};
+const cardHTML=c=>{let h=c.ill||c.raw?ill(c.ill,c.top?'top':'',c.raw):'';if(c.meta)h+=`<span class="meta${SAMPLE?' pill':''}">${c.meta}</span>`;h+=`<p class="k">${c.k}</p>`;if(!c.tb)h+=`<h2>${c.t}</h2>`;
   if(c.big)h+=`<p class="big"${c.big.small?' style="font-size:clamp(44px,16cqw,88px)"':''}>${c.big.n!=null?`<span class="n" data-n="${c.big.n}">${c.big.txt}</span>`:c.big.txt}${c.big.unit?` <span class="unit">${c.big.unit}</span>`:''}</p>`;
   if(c.tb)h+=`<h2 style="margin-top:auto;font-size:clamp(40px,14cqw,72px)">${c.t}</h2>`;
   (c.p||[]).forEach(t=>h+=`<p>${t}</p>`);const x=c.x||{};
@@ -413,7 +414,7 @@ const cardHTML=c=>{let h=c.ill||c.raw?ill(c.ill,c.top?'top':'',c.raw):'';h+=`<p 
   if(c.badge)h+=`<span class="badge">${esc(c.badge)}</span>`;
   if(c.foot)h+=`<p class="foot">${c.foot}</p>`;else if(x.sum)h+=`<p class="foot">yearinmotion.vercel.app</p>`;return h};
 const reel=$('reel'),bars=$('bars');let idx=0,total=0;
-const render=()=>{document.body.classList.toggle('is-sample',SAMPLE);const y=+$('year').value;S=compute(ACTS,y);$('yrTitle').textContent=y;
+const render=()=>{document.body.classList.toggle('is-sample',SAMPLE);const y=+$('year').value;if(!SAMPLE)status(`Showing your ${y}. Switch years above.`);S=compute(ACTS,y);$('yrTitle').textContent=y;
   if(!S){reel.innerHTML=`<section class="card f-night"><h2>No activities in ${y}</h2><p>Pick another year above.</p></section>`;bars.innerHTML='';total=1;idx=0;upd();return}
   const C=cardsFor(S);CARDS=C;total=C.length;reel.innerHTML=C.map((c,i)=>`<section class="card ${c.f}" aria-label="Card ${i+1} of ${C.length}">${cardHTML(c)}</section>`).join('');
   bars.innerHTML=C.map(()=>'<i><b></b></i>').join('');reel.scrollLeft=0;idx=0;upd();obs()};
@@ -471,7 +472,7 @@ const drawCard=async c=>{try{await document.fonts.ready}catch(e){}const cv=$('cv
   const total=items.reduce((t,i)=>t+i.h,0)+gap*(items.length-1);let y=H-170-60-total;
   const minY=c.tb?560:150+118*3.2;if(y<minY)y=minY;items.forEach(it=>{it.d(y);y+=it.h+gap});
   const strip=c.f==='f-sun'?['#141416','#ffffff']:['#ffd23f','#111111'];x.fillStyle=strip[0];x.fillRect(0,H-170,W,170);x.fillStyle=strip[1];x.font='600 42px Inter, sans-serif';x.fillText('Year in Motion',P,H-72);x.textAlign='right';x.font='500 38px Inter, sans-serif';x.fillText('yearinmotion.vercel.app',W-P,H-72);x.textAlign='left';
-  if(SAMPLE){x.fillStyle='#111';x.beginPath();x.roundRect(W-P-210,104,210,64,32);x.fill();x.fillStyle='#fff';x.font='700 34px Inter, sans-serif';x.fillText('Sample',W-P-170,148)}
+  if(c.meta){const t=plain(c.meta);if(SAMPLE){x.font='700 34px Inter, sans-serif';const w=x.measureText(t).width+48;x.fillStyle='#111';x.beginPath();x.roundRect(W-P-w,104,w,64,32);x.fill();x.fillStyle='#fff';x.fillText(t,W-P-w+24,148)}else{x.font='600 36px Inter, sans-serif';x.fillStyle=ink;x.globalAlpha=.75;x.textAlign='right';x.fillText(t,W-P,150);x.textAlign='left';x.globalAlpha=1}}
   return cv.toDataURL('image/png')};
 let CARDS=[];
 const makeImg=async()=>{const c=CARDS[idx];if(!c)return;$('make').disabled=true;try{$('shareImg').src=await drawCard(c);$('share').classList.add('on');$('closeShare').focus()}finally{$('make').disabled=false}};
