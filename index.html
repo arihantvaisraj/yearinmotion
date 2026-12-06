@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year in Motion</title>
+<meta name="description" content="Your training year, told as a story. Drop in your Strava export and get shareable cards for your hours, distance, streaks and biggest days. Free and private: nothing leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yearinmotion.vercel.app/">
+<meta property="og:title" content="Year in Motion: your training year, told as a story">
+<meta property="og:description" content="A free, private year-end recap from your Strava export. Shareable cards for your hours, distance, streaks and biggest days.">
+<meta property="og:image" content="https://yearinmotion.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Year in Motion: your training year, told as a story">
+<meta name="twitter:description" content="A free, private year-end recap from your Strava export.">
+<meta name="twitter:image" content="https://yearinmotion.vercel.app/og.png">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -469,9 +485,9 @@ const drawCard=async c=>{try{await document.fonts.ready}catch(e){}const cv=$('cv
   if(X.days){const cols=27,g=6,cs=(TW-(cols-1)*g)/cols,rows=Math.ceil(X.days.length/cols);items.push({h:rows*(cs+g),d:y=>{X.days.forEach((v,i)=>{const cx=P+(i%cols)*(cs+g),cy=y+Math.floor(i/cols)*(cs+g);x.globalAlpha=v===0?.12:v===1?.9:1;x.fillStyle=v===2?(ink==='#ffffff'?'#ffd23f':'#ffffff'):ink;x.beginPath();x.roundRect(cx,cy,cs,cs,5);x.fill()});x.globalAlpha=1;x.fillStyle=ink}})}
   if(X.sum){items.push({h:3*250,d:y=>{X.sum.forEach(([v,l],i)=>{const cx=P+(i%2)*(TW/2+20),cy=y+Math.floor(i/2)*250;x.fillRect(cx,cy,TW/2-40,6);x.font='118px Anton, Impact, sans-serif';x.fillText(v,cx,cy+140);x.font='600 38px Inter, sans-serif';x.fillText(l,cx,cy+196)})}})}
   if(c.badge){items.push({h:84,d:y=>{x.font='700 40px Inter, sans-serif';const w=x.measureText(c.badge).width+64;x.lineWidth=5;x.strokeStyle=ink;x.beginPath();x.roundRect(P,y,w,84,42);x.stroke();x.fillText(c.badge,P+32,y+56)}})}
-  const total=items.reduce((t,i)=>t+i.h,0)+gap*(items.length-1);let y=H-170-60-total;
+  const total=items.reduce((t,i)=>t+i.h,0)+gap*(items.length-1);let y=H-110-56-total;
   const minY=c.tb?560:150+118*3.2;if(y<minY)y=minY;items.forEach(it=>{it.d(y);y+=it.h+gap});
-  const strip=c.f==='f-sun'?['#141416','#ffffff']:['#ffd23f','#111111'];x.fillStyle=strip[0];x.fillRect(0,H-170,W,170);x.fillStyle=strip[1];x.font='600 42px Inter, sans-serif';x.fillText('Year in Motion',P,H-72);x.textAlign='right';x.font='500 38px Inter, sans-serif';x.fillText('yearinmotion.vercel.app',W-P,H-72);x.textAlign='left';
+  x.fillStyle=ink;x.globalAlpha=.25;x.fillRect(P,H-110,TW,3);x.globalAlpha=.8;x.font='600 32px Inter, sans-serif';x.fillText('Year in Motion',P,H-52);x.textAlign='right';x.font='500 32px Inter, sans-serif';x.fillText('yearinmotion.vercel.app',W-P,H-52);x.textAlign='left';x.globalAlpha=1;
   if(c.meta){const t=plain(c.meta);if(SAMPLE){x.font='700 34px Inter, sans-serif';const w=x.measureText(t).width+48;x.fillStyle='#111';x.beginPath();x.roundRect(W-P-w,104,w,64,32);x.fill();x.fillStyle='#fff';x.fillText(t,W-P-w+24,148)}else{x.font='600 36px Inter, sans-serif';x.fillStyle=ink;x.globalAlpha=.75;x.textAlign='right';x.fillText(t,W-P,150);x.textAlign='left';x.globalAlpha=1}}
   return cv.toDataURL('image/png')};
 let CARDS=[];
