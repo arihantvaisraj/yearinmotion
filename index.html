@@ -321,14 +321,25 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
 .share.on{display:grid}
 .share .box{background:var(--bg);color:var(--ink);border-radius:20px;padding:18px;max-width:420px;width:100%;max-height:100%;overflow:auto;display:grid;gap:12px}
 .share img{width:100%;border-radius:12px;display:block}
-.share p{margin:0;font-size:15px}
+.share p{margin:0;font-size:13px;color:var(--mute);text-align:center}
+.acts{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
+.act{display:grid;justify-items:center;gap:6px;background:none;border:0;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;padding:0}
+.act span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.act.pri span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act:focus-visible span{outline:3px solid var(--cobalt);outline-offset:3px}
+.act[hidden]{display:none}
 footer{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px;font-size:13px;color:var(--mute)}
 </style>
 
 <div class="share" id="share" role="dialog" aria-modal="true" aria-label="Share image">
   <div class="box">
     <img id="shareImg" alt="Your Year in Motion share card">
-    <p><b>Press and hold</b> on a phone, or <b>right-click → Save image</b> on a laptop.</p>
+    <div class="acts">
+      <button class="act pri" id="shNative" type="button" hidden><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>Share</button>
+      <button class="act" id="shSave" type="button"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Download</button>
+      <button class="act" id="shLink" type="button"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><em id="linkLbl" style="font-style:normal">Copy link</em></button>
+    </div>
+    <p id="shHint">Share opens your phone's share menu, with Instagram, WhatsApp and more.</p>
     <button class="btn pri" id="closeShare" type="button">Done</button>
   </div>
 </div>
@@ -528,7 +539,13 @@ const drawCard=async c=>{try{await document.fonts.ready}catch(e){}const cv=$('cv
   if(c.meta){const t=plain(c.meta);if(SAMPLE){x.font='700 34px Inter, sans-serif';const w=x.measureText(t).width+48;x.fillStyle='#111';x.beginPath();x.roundRect(W-P-w,104,w,64,32);x.fill();x.fillStyle='#fff';x.fillText(t,W-P-w+24,148)}else{x.font='600 36px Inter, sans-serif';x.fillStyle=ink;x.globalAlpha=.75;x.textAlign='right';x.fillText(t,W-P,150);x.textAlign='left';x.globalAlpha=1}}
   return cv.toDataURL('image/png')};
 let CARDS=[];
-const makeImg=async()=>{const c=CARDS[idx];if(!c)return;if(B.classList.contains('story'))setPause(true);$('make').disabled=true;try{$('shareImg').src=await drawCard(c);$('share').classList.add('on');$('closeShare').focus()}finally{$('make').disabled=false}};
+let LAST=null;const SITE='https://yearinmotion.vercel.app';
+const toFile=async()=>{if(!LAST)return null;const blob=await new Promise(r=>$('cv').toBlob(r,'image/png'));return blob?new File([blob],LAST.name,{type:'image/png'}):null};
+const canFiles=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'t.png',{type:'image/png'})]}))}catch(e){return false}};
+$('shNative').onclick=async()=>{try{const f=await toFile();if(!f)return;await navigator.share({files:[f],text:`My year in motion. Get yours at ${SITE}`})}catch(e){if(e&&e.name!=='AbortError')$('shHint').textContent='Sharing didn’t work here. Try Download instead.'}};
+$('shSave').onclick=()=>{if(!LAST)return;const a=document.createElement('a');a.href=LAST.url;a.download=LAST.name;document.body.appendChild(a);a.click();a.remove();$('shHint').textContent='Saved. On iPhone, Share → Save Image puts it straight into Photos.'};
+$('shLink').onclick=async()=>{try{await navigator.clipboard.writeText(SITE);$('linkLbl').textContent='Copied'}catch(e){$('linkLbl').textContent='yearinmotion.vercel.app'}setTimeout(()=>{$('linkLbl').textContent='Copy link'},2000)};
+const makeImg=async()=>{const c=CARDS[idx];if(!c)return;if(B.classList.contains('story'))setPause(true);$('make').disabled=true;try{const url=await drawCard(c);$('shareImg').src=url;LAST={url,name:`year-in-motion-${S?S.year:''}-${idx+1}.png`};$('shNative').hidden=!canFiles();$('shHint').textContent=$('shNative').hidden?'Download the image, then post it anywhere. You can also press and hold it to save.':'Share opens your phone’s share menu, with Instagram, WhatsApp and more.';$('linkLbl').textContent='Copy link';$('share').classList.add('on');$('closeShare').focus()}finally{$('make').disabled=false}};
 const closeShare=()=>{$('share').classList.remove('on');$('make').focus()};
 $('make').onclick=makeImg;$('closeShare').onclick=closeShare;$('share').addEventListener('click',e=>{if(e.target===$('share'))closeShare()});
 
