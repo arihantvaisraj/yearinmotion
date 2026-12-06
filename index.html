@@ -233,7 +233,7 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
 .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
 .bars i b{display:block;height:100%;width:0;background:#fff}
 .bars i.on b,.bars i.cur b{width:100%}
-#watch{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.nav #watch,.nav #make{width:auto;height:auto;min-height:44px;border-radius:999px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .nav .sm{display:none}
 .story{overflow:hidden}
 .story .stage{position:fixed;inset:0;z-index:30;background:#0b0b0d;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:12px}
@@ -288,7 +288,8 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
 .tap.l{left:0}.tap.r{right:0}
 .nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center}
 #make{white-space:nowrap}
-@media (max-width:420px){#make{flex-basis:100%}}
+@media (max-width:600px){.nav{row-gap:10px}.nav #make,.nav #watch{flex:1 1 calc(50% - 5px);padding:0 10px;font-size:15px}.nav::after{content:'';order:1;flex-basis:100%;height:0}.nav #prev,.nav #count,.nav #next{order:0}.nav #make,.nav #watch{order:2}}
+@media (max-width:600px){.story .nav::after{display:none}.story .nav #make{flex:0 1 auto;order:0}}
 .nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .nav span{font-size:14px;color:var(--mute);min-width:5em;text-align:center;font-variant-numeric:tabular-nums}
 .tag{font-size:13px;color:var(--mute);margin:0}
