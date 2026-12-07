@@ -20,6 +20,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="f1add1ba-8aa6-4612-85d7-9338424e60c6" data-domains="yearinmotion.app,yearinmotion.vercel.app"></script>
+<script>window.ymTrack=function(n,d){try{if(window.umami&&umami.track)umami.track(n,d)}catch(e){}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -222,7 +224,7 @@ select{min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1
           <li>Drop the downloaded .zip here</li>
         </ol>
       </details>
-      <div class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Your file is read inside this browser. Nothing is uploaded or stored.</span></div>
+      <div class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Your file is read inside this browser. Nothing from it is uploaded or stored. We only count anonymous visits and clicks.</span></div>
     </div>
   </section>
 
@@ -387,7 +389,7 @@ const compute=(acts,year)=>{const A=acts.filter(a=>a.date.getFullYear()===year).
   return s};
 // CORE-END
 
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);const track=(n,d)=>window.ymTrack&&window.ymTrack(n,d);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=0)=>Number(n).toLocaleString('en-GB',{maximumFractionDigits:d,minimumFractionDigits:d});
 const dshort=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -480,10 +482,10 @@ $('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);let held=0,holdT
 $('tapL').onclick=()=>{if(held)return;go(idx-1)};$('tapR').onclick=()=>{if(held)return;go(idx+1)};
 let manualPause=false;
 const setPause=v=>{manualPause=v;B.classList.toggle('paused',v);$('pause').setAttribute('aria-label',v?'Play':'Pause');$('pause').innerHTML=v?'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'};
-const openStory=()=>{B.classList.add('story');setPause(false);go(0);reel.querySelectorAll('[data-done]').forEach(c=>{delete c.dataset.done});obs()};
+const openStory=(how)=>{track('story-opened',{how:how==='auto'?'auto':'button',sample:SAMPLE});B.classList.add('story');setPause(false);go(0);reel.querySelectorAll('[data-done]').forEach(c=>{delete c.dataset.done});obs()};
 const closeStory=()=>{B.classList.remove('story','paused');manualPause=false;$('watch').focus({preventScroll:true})};
-$('watch').onclick=openStory;$('closeStory').onclick=closeStory;$('pause').onclick=()=>setPause(!manualPause);
-bars.addEventListener('animationend',e=>{if(!B.classList.contains('story'))return;if(e.target.parentElement===bars.children[idx]&&idx<total-1)go(idx+1)});
+$('watch').onclick=()=>openStory('button');$('closeStory').onclick=closeStory;$('pause').onclick=()=>setPause(!manualPause);
+bars.addEventListener('animationend',e=>{if(!B.classList.contains('story'))return;if(e.target.parentElement===bars.children[total-1]&&idx===total-1)track('story-finished',{sample:SAMPLE});if(e.target.parentElement===bars.children[idx]&&idx<total-1)go(idx+1)});
 document.addEventListener('keydown',e=>{if($('share').classList.contains('on')){if(e.key==='Escape')closeShare();return}if(e.key==='Escape'&&B.classList.contains('story')){closeStory();return}if(e.key===' '&&B.classList.contains('story')){e.preventDefault();setPause(!manualPause);return}if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'){go(idx+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(idx-1);e.preventDefault()}});
 
 let io=null;const count=el=>{const t=+el.dataset.n,d=t<100&&t%1?1:0;if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fmt(t,d);return}const t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/900),e=1-(1-p)**3;el.textContent=fmt(t*e,d);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
@@ -491,21 +493,21 @@ const obs=()=>{if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(
 
 const setYears=pref=>{const ys=[...new Set(ACTS.map(a=>a.date.getFullYear()))].sort((a,b)=>b-a);$('year').innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join('');const now=new Date().getFullYear();$('year').value=String(ys.includes(pref)?pref:ys.includes(now)?now:ys[0])};
 $('year').onchange=render;
-const setUnit=u=>{UNIT=u;try{localStorage.setItem('yim-unit',u)}catch(e){}$('uKm').setAttribute('aria-pressed',u==='km');$('uMi').setAttribute('aria-pressed',u==='mi');if(S){const keep=idx;render();go(keep)}};
+const setUnit=u=>{if(u!==UNIT)track('unit-changed',{unit:u});UNIT=u;try{localStorage.setItem('yim-unit',u)}catch(e){}$('uKm').setAttribute('aria-pressed',u==='km');$('uMi').setAttribute('aria-pressed',u==='mi');if(S){const keep=idx;render();go(keep)}};
 $('uKm').onclick=()=>setUnit('km');$('uMi').onclick=()=>setUnit('mi');$('uKm').setAttribute('aria-pressed',UNIT==='km');$('uMi').setAttribute('aria-pressed',UNIT==='mi');
 const status=(t,err)=>{$('status').textContent=t;$('status').classList.toggle('err',!!err)};
 
 const DZ0=$('drop').innerHTML;
 const useSample=()=>{$('drop').classList.remove('done');$('drop').innerHTML=DZ0;ACTS=sample();NAME='';SAMPLE=true;setYears();render();status('Showing sample data from a made-up hybrid athlete.');$('tag').textContent='Sample data'};
-$('demo').onclick=useSample;$('noteLoad').onclick=()=>$('file').click();
+$('demo').onclick=()=>{track('sample-used');useSample()};$('noteLoad').onclick=()=>$('file').click();
 
 const loadFile=async f=>{if(!f)return;status('Reading '+f.name+'…');try{let csv='',prof='';
   if(/\.zip$/i.test(f.name)){if(!window.JSZip)throw new Error('The zip reader didn’t load. Try just activities.csv instead.');const z=await JSZip.loadAsync(f);const e=Object.values(z.files).find(x=>/(^|\/)activities\.csv$/i.test(x.name));if(!e)throw new Error('No activities.csv inside this zip. Is it the Strava export?');csv=await e.async('string');const p=Object.values(z.files).find(x=>/(^|\/)profile\.csv$/i.test(x.name));if(p)prof=await p.async('string')}
   else csv=await f.text();
   const acts=readActivities(csv);if(!acts.length)throw new Error('Found the file but no activities in it.');
-  ACTS=acts;SAMPLE=false;NAME='';if(prof){const P=parseCSV(prof);const i=P[0]?P[0].indexOf('First Name'):-1;if(i>=0&&P[1])NAME=(P[1][i]||'').trim().slice(0,24)}
-  setYears();render();const ys=[...new Set(acts.map(a=>a.date.getFullYear()))].sort();const dz=$('drop');dz.classList.add('done');dz.innerHTML=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><strong>Export loaded</strong><small>${fmt(acts.length)} activities, ${ys[0]}${ys.length>1?'–'+ys[ys.length-1]:''}. Drop another file to replace it.</small>`;const ph=$('phone');ph.classList.remove('pop');void ph.offsetWidth;ph.classList.add('pop');status(`Showing your ${$('year').value}. Switch years above.`);setTimeout(openStory,600);$('tag').textContent=NAME?`${NAME}’s data, read in this browser only`:'Your data, read in this browser only'}
-  catch(err){status(err.message||'Couldn’t read that file.',true)}};
+  ACTS=acts;SAMPLE=false;track('export-loaded',{source:/\.zip$/i.test(f.name)?'zip':'csv',size:acts.length<50?'<50':acts.length<200?'50-199':acts.length<500?'200-499':'500+'});NAME='';if(prof){const P=parseCSV(prof);const i=P[0]?P[0].indexOf('First Name'):-1;if(i>=0&&P[1])NAME=(P[1][i]||'').trim().slice(0,24)}
+  setYears();render();const ys=[...new Set(acts.map(a=>a.date.getFullYear()))].sort();const dz=$('drop');dz.classList.add('done');dz.innerHTML=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><strong>Export loaded</strong><small>${fmt(acts.length)} activities, ${ys[0]}${ys.length>1?'–'+ys[ys.length-1]:''}. Drop another file to replace it.</small>`;const ph=$('phone');ph.classList.remove('pop');void ph.offsetWidth;ph.classList.add('pop');status(`Showing your ${$('year').value}. Switch years above.`);setTimeout(()=>openStory('auto'),600);$('tag').textContent=NAME?`${NAME}’s data, read in this browser only`:'Your data, read in this browser only'}
+  catch(err){track('export-failed',{type:/\.zip$/i.test(f.name)?'zip':/\.csv$/i.test(f.name)?'csv':'other',why:String(err&&err.message||'unknown').slice(0,60)});status(err.message||'Couldn’t read that file.',true)}};
 $('file').onchange=e=>loadFile(e.target.files[0]);
 const dz=$('drop');dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
 ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
@@ -542,10 +544,11 @@ let CARDS=[];
 let LAST=null;const SITE='https://yearinmotion.app';
 const toFile=async()=>{if(!LAST)return null;const blob=await new Promise(r=>$('cv').toBlob(r,'image/png'));return blob?new File([blob],LAST.name,{type:'image/png'}):null};
 const canFiles=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'t.png',{type:'image/png'})]}))}catch(e){return false}};
-$('shNative').onclick=async()=>{try{const f=await toFile();if(!f)return;await navigator.share({files:[f],text:`My year in motion. Get yours at ${SITE}`})}catch(e){if(e&&e.name!=='AbortError')$('shHint').textContent='Sharing didn’t work here. Try Download instead.'}};
-$('shSave').onclick=()=>{if(!LAST)return;const a=document.createElement('a');a.href=LAST.url;a.download=LAST.name;document.body.appendChild(a);a.click();a.remove();$('shHint').textContent='Saved. On iPhone, Share → Save Image puts it straight into Photos.'};
-$('shLink').onclick=async()=>{try{await navigator.clipboard.writeText(SITE);$('linkLbl').textContent='Copied'}catch(e){$('linkLbl').textContent='yearinmotion.app'}setTimeout(()=>{$('linkLbl').textContent='Copy link'},2000)};
-const makeImg=async()=>{const c=CARDS[idx];if(!c)return;if(B.classList.contains('story'))setPause(true);$('make').disabled=true;try{const url=await drawCard(c);$('shareImg').src=url;LAST={url,name:`year-in-motion-${S?S.year:''}-${idx+1}.png`};$('shNative').hidden=!canFiles();$('shHint').textContent=$('shNative').hidden?'Download the image, then post it anywhere. You can also press and hold it to save.':'Share opens your phone’s share menu, with Instagram, WhatsApp and more.';$('linkLbl').textContent='Copy link';$('share').classList.add('on');$('closeShare').focus()}finally{$('make').disabled=false}};
+$('shNative').onclick=async()=>{track('share-native',{card:cardKey()});try{const f=await toFile();if(!f)return;await navigator.share({files:[f],text:`My year in motion. Get yours at ${SITE}`})}catch(e){if(e&&e.name!=='AbortError')$('shHint').textContent='Sharing didn’t work here. Try Download instead.'}};
+$('shSave').onclick=()=>{if(!LAST)return;track('share-download',{card:cardKey()});const a=document.createElement('a');a.href=LAST.url;a.download=LAST.name;document.body.appendChild(a);a.click();a.remove();$('shHint').textContent='Saved. On iPhone, Share → Save Image puts it straight into Photos.'};
+$('shLink').onclick=async()=>{track('share-copylink');try{await navigator.clipboard.writeText(SITE);$('linkLbl').textContent='Copied'}catch(e){$('linkLbl').textContent='yearinmotion.app'}setTimeout(()=>{$('linkLbl').textContent='Copy link'},2000)};
+const cardKey=()=>idx===0?'intro':idx===total-1?'summary':String((CARDS[idx]||{}).k||'card').toLowerCase();
+const makeImg=async()=>{const c=CARDS[idx];if(!c)return;track('share-opened',{card:cardKey(),sample:SAMPLE});if(B.classList.contains('story'))setPause(true);$('make').disabled=true;try{const url=await drawCard(c);$('shareImg').src=url;LAST={url,name:`year-in-motion-${S?S.year:''}-${idx+1}.png`};$('shNative').hidden=!canFiles();$('shHint').textContent=$('shNative').hidden?'Download the image, then post it anywhere. You can also press and hold it to save.':'Share opens your phone’s share menu, with Instagram, WhatsApp and more.';$('linkLbl').textContent='Copy link';$('share').classList.add('on');$('closeShare').focus()}finally{$('make').disabled=false}};
 const closeShare=()=>{$('share').classList.remove('on');$('make').focus()};
 $('make').onclick=makeImg;$('closeShare').onclick=closeShare;$('share').addEventListener('click',e=>{if(e.target===$('share'))closeShare()});
 
@@ -568,7 +571,7 @@ let raf=0;const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick(
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);tick();
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}}),{threshold:.3});
 document.querySelectorAll('.st div').forEach(d=>io2.observe(d));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById('make-yours');if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{window.ymTrack&&window.ymTrack('cta-make-yours',{where:b.closest('.hnav')?'top':'steps'});const t=document.getElementById('make-yours');if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}));
 }
 </script>
 </body>
