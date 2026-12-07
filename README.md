@@ -12,7 +12,7 @@ Your export is read entirely in your browser. Nothing is uploaded or stored.
 
 1. On strava.com, go to **Settings → My Account → Download or Delete Your Account → Request Your Archive**.
 2. When Strava emails you the link, download the zip.
-3. Open Year in Motion and drop the zip (or just `activities.csv`) onto the page.
+3. Open [yearinmotion.app](https://yearinmotion.app) and drop the zip (or just `activities.csv`) onto the page.
 
 ## Tech
 

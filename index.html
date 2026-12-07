@@ -6,16 +6,16 @@
 <title>Year in Motion</title>
 <meta name="description" content="Your training year, told as a story. Drop in your Strava export and get shareable cards for your hours, distance, streaks and biggest days. Free and private: nothing leaves your browser.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://yearinmotion.vercel.app/">
+<meta property="og:url" content="https://yearinmotion.app/">
 <meta property="og:title" content="Year in Motion: your training year, told as a story">
 <meta property="og:description" content="A free, private year-end recap from your Strava export. Shareable cards for your hours, distance, streaks and biggest days.">
-<meta property="og:image" content="https://yearinmotion.vercel.app/og.png">
+<meta property="og:image" content="https://yearinmotion.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Year in Motion: your training year, told as a story">
 <meta name="twitter:description" content="A free, private year-end recap from your Strava export.">
-<meta name="twitter:image" content="https://yearinmotion.vercel.app/og.png">
+<meta name="twitter:image" content="https://yearinmotion.app/og.png">
 <meta name="theme-color" content="#141416">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -466,7 +466,7 @@ const cardHTML=c=>{let h=c.ill||c.raw?ill(c.ill,c.top?'top':'',c.raw):'';if(c.me
   if(x.days)h+=`<div class="days" aria-label="Active days this year">${x.days.map(v=>`<i class="${v===2?'s':v?'a':''}"></i>`).join('')}</div>`;
   if(x.sum)h+=`<div class="sum">${x.sum.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
   if(c.badge)h+=`<span class="badge">${esc(c.badge)}</span>`;
-  if(c.foot)h+=`<p class="foot">${c.foot}</p>`;else if(x.sum)h+=`<p class="foot">yearinmotion.vercel.app</p>`;return h};
+  if(c.foot)h+=`<p class="foot">${c.foot}</p>`;else if(x.sum)h+=`<p class="foot">yearinmotion.app</p>`;return h};
 const reel=$('reel'),bars=$('bars');let idx=0,total=0;
 const render=()=>{document.body.classList.toggle('is-sample',SAMPLE);const y=+$('year').value;if(!SAMPLE)status(`Showing your ${y}. Switch years above.`);S=compute(ACTS,y);$('yrTitle').textContent=y;
   if(!S){reel.innerHTML=`<section class="card f-night"><h2>No activities in ${y}</h2><p>Pick another year above.</p></section>`;bars.innerHTML='';total=1;idx=0;upd();return}
@@ -535,16 +535,16 @@ const drawCard=async c=>{try{await document.fonts.ready}catch(e){}const cv=$('cv
   if(c.badge){items.push({h:84,d:y=>{x.font='700 40px Inter, sans-serif';const w=x.measureText(c.badge).width+64;x.lineWidth=5;x.strokeStyle=ink;x.beginPath();x.roundRect(P,y,w,84,42);x.stroke();x.fillText(c.badge,P+32,y+56)}})}
   const total=items.reduce((t,i)=>t+i.h,0)+gap*(items.length-1);let y=H-110-56-total;
   const minY=c.tb?560:150+118*3.2;if(y<minY)y=minY;items.forEach(it=>{it.d(y);y+=it.h+gap});
-  x.fillStyle=ink;x.globalAlpha=.25;x.fillRect(P,H-110,TW,3);x.globalAlpha=.8;x.font='600 32px Inter, sans-serif';x.fillText('Year in Motion',P,H-52);x.textAlign='right';x.font='500 32px Inter, sans-serif';x.fillText('yearinmotion.vercel.app',W-P,H-52);x.textAlign='left';x.globalAlpha=1;
+  x.fillStyle=ink;x.globalAlpha=.25;x.fillRect(P,H-110,TW,3);x.globalAlpha=.8;x.font='600 32px Inter, sans-serif';x.fillText('Year in Motion',P,H-52);x.textAlign='right';x.font='500 32px Inter, sans-serif';x.fillText('yearinmotion.app',W-P,H-52);x.textAlign='left';x.globalAlpha=1;
   if(c.meta){const t=plain(c.meta);if(SAMPLE){x.font='700 34px Inter, sans-serif';const w=x.measureText(t).width+48;x.fillStyle='#111';x.beginPath();x.roundRect(W-P-w,104,w,64,32);x.fill();x.fillStyle='#fff';x.fillText(t,W-P-w+24,148)}else{x.font='600 36px Inter, sans-serif';x.fillStyle=ink;x.globalAlpha=.75;x.textAlign='right';x.fillText(t,W-P,150);x.textAlign='left';x.globalAlpha=1}}
   return cv.toDataURL('image/png')};
 let CARDS=[];
-let LAST=null;const SITE='https://yearinmotion.vercel.app';
+let LAST=null;const SITE='https://yearinmotion.app';
 const toFile=async()=>{if(!LAST)return null;const blob=await new Promise(r=>$('cv').toBlob(r,'image/png'));return blob?new File([blob],LAST.name,{type:'image/png'}):null};
 const canFiles=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'t.png',{type:'image/png'})]}))}catch(e){return false}};
 $('shNative').onclick=async()=>{try{const f=await toFile();if(!f)return;await navigator.share({files:[f],text:`My year in motion. Get yours at ${SITE}`})}catch(e){if(e&&e.name!=='AbortError')$('shHint').textContent='Sharing didn’t work here. Try Download instead.'}};
 $('shSave').onclick=()=>{if(!LAST)return;const a=document.createElement('a');a.href=LAST.url;a.download=LAST.name;document.body.appendChild(a);a.click();a.remove();$('shHint').textContent='Saved. On iPhone, Share → Save Image puts it straight into Photos.'};
-$('shLink').onclick=async()=>{try{await navigator.clipboard.writeText(SITE);$('linkLbl').textContent='Copied'}catch(e){$('linkLbl').textContent='yearinmotion.vercel.app'}setTimeout(()=>{$('linkLbl').textContent='Copy link'},2000)};
+$('shLink').onclick=async()=>{try{await navigator.clipboard.writeText(SITE);$('linkLbl').textContent='Copied'}catch(e){$('linkLbl').textContent='yearinmotion.app'}setTimeout(()=>{$('linkLbl').textContent='Copy link'},2000)};
 const makeImg=async()=>{const c=CARDS[idx];if(!c)return;if(B.classList.contains('story'))setPause(true);$('make').disabled=true;try{const url=await drawCard(c);$('shareImg').src=url;LAST={url,name:`year-in-motion-${S?S.year:''}-${idx+1}.png`};$('shNative').hidden=!canFiles();$('shHint').textContent=$('shNative').hidden?'Download the image, then post it anywhere. You can also press and hold it to save.':'Share opens your phone’s share menu, with Instagram, WhatsApp and more.';$('linkLbl').textContent='Copy link';$('share').classList.add('on');$('closeShare').focus()}finally{$('make').disabled=false}};
 const closeShare=()=>{$('share').classList.remove('on');$('make').focus()};
 $('make').onclick=makeImg;$('closeShare').onclick=closeShare;$('share').addEventListener('click',e=>{if(e.target===$('share'))closeShare()});
