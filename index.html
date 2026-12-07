@@ -589,6 +589,11 @@ const tick=()=>{const vh=innerHeight,F=H.classList.contains('flat');
   if(s.hasAttribute('data-words')){const n=spans.length,t=p*1.15*n;spans.forEach((w,i)=>{w.style.opacity=(.14+.86*clamp(t-i)).toFixed(2)})}
   if(s.hasAttribute('data-tiles')){s.style.setProperty('--q0',clamp(p*4).toFixed(3));[...s.querySelectorAll('.tile')].forEach((t,i)=>t.style.setProperty('--q',clamp((p-.08-i*.12)/.3).toFixed(3)))}}};
 let raf=0;const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick()})};
+let lastY=scrollY,dir=1,idleT=0,auto=false,touching=false;
+const settle=()=>{if(H.classList.contains('flat')||RM||touching)return;const vh=innerHeight;for(const s of scenes){const r=s.getBoundingClientRect(),span=r.height-vh;if(span<=0)continue;const p=-r.top/span;if(p>.02&&p<.98){const start=scrollY+r.top,end=start+span,toEnd=dir>0?p>.15:p>.85;auto=true;scrollTo({top:toEnd?end:start,behavior:'smooth'});setTimeout(()=>{auto=false;lastY=scrollY},900);return}}};
+addEventListener('scroll',()=>{const y=scrollY;if(y!==lastY)dir=y>lastY?1:-1;lastY=y;if(auto)return;clearTimeout(idleT);idleT=setTimeout(settle,160)},{passive:true});
+addEventListener('touchstart',()=>{touching=true;clearTimeout(idleT)},{passive:true});
+addEventListener('touchend',()=>{touching=false;clearTimeout(idleT);idleT=setTimeout(settle,220)},{passive:true});
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);tick();
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}}),{threshold:.3});
 document.querySelectorAll('.st div').forEach(d=>io2.observe(d));
