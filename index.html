@@ -120,7 +120,7 @@ button,select,input{font:inherit}
     <div class="grid4">
       <article class="tile f-cobalt" style="--dx:-80px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.6 6.4L21 9l-5 4.4 1.6 6.6L12 16.6 6.4 20 8 13.4 3 9l6.4-.6z"/></svg><h3>Free, no sign-up</h3><p>No account, no subscription, no email. Open the page and go.</p></article>
       <article class="tile f-sun" style="--dx:80px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>Private by design</h3><p>Your file is read inside your browser. Nothing is uploaded, and nothing is stored.</p></article>
-      <article class="tile f-pink" style="--dx:-80px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M7 10v4M17 10v4M7 12h10"/></svg><h3>Strength counts</h3><p>Lifting, football and yoga get their own cards, not just runs and rides. Hybrid athletes, this one's for you.</p></article>
+      <article class="tile f-pink" style="--dx:-80px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M7 10v4M17 10v4M7 12h10"/></svg><h3>Strength counts</h3><p>Lifting, football and yoga count towards your story, not just runs and rides. Hybrid athletes, this one's for you.</p></article>
       <article class="tile f-mint" style="--dx:80px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v7M9 10l3-3 3 3"/></svg><h3>Every card shares</h3><p>Turn any card into a 9:16 image for your Stories, or post the summary on your fav social media platform.</p></article>
     </div>
   </div>
@@ -150,6 +150,11 @@ button,select,input{font:inherit}
 </section>
 
 <style>
+.flat .hero,.flat .say,.flat .feats{height:auto}
+.flat .say .stick,.flat .feats .stick{position:relative;height:auto;padding-block:clamp(56px,9vw,110px)}
+.flat .hero .stick{position:relative}
+.flat .say p span{opacity:1!important}
+.flat .tile,.flat .feats h2{opacity:1!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){.hero,.say,.feats{height:auto}.stick{position:relative;height:auto;min-height:0;padding-block:64px}.hero .stick{min-height:100svh}.say p span{opacity:1}.st div{opacity:1;transform:none}}
 </style>
 
@@ -569,20 +574,25 @@ useSample();requestAnimationFrame(fitPhone);
 <script>
 {
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const H=document.documentElement;
+try{if(location.hash==='#intro'){localStorage.removeItem('yim-seen');history.replaceState(null,'',location.pathname)}else if(localStorage.getItem('yim-seen')==='1')H.classList.add('flat')}catch(e){}
+const flatten=()=>{if(H.classList.contains('flat'))return;const m=document.getElementById('make-yours');const before=m?m.getBoundingClientRect().top:0;H.classList.add('flat');tick();if(m){const after=m.getBoundingClientRect().top;if(after!==before)scrollBy(0,after-before)}try{localStorage.setItem('yim-seen','1')}catch(e){}};
 const scenes=[...document.querySelectorAll('[data-scene]')];
 const say=document.getElementById('sayText');
 const words=say.textContent.trim().split(/\s+/);
 say.innerHTML=words.map(w=>`<span${/^(belongs|you\.|Free\.)$/.test(w)?' class="hl"':''}>${w.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</span>`).join(' ');
 const spans=[...say.children];
 const clamp=v=>Math.max(0,Math.min(1,v));
-const tick=()=>{const vh=innerHeight;for(const s of scenes){const r=s.getBoundingClientRect();const p=RM?1:clamp(-r.top/Math.max(1,r.height-vh));s.style.setProperty('--p',p.toFixed(4));
+const tick=()=>{const vh=innerHeight,F=H.classList.contains('flat');
+  if(!F){const m=document.getElementById('make-yours');if(m&&m.getBoundingClientRect().top<vh*.35){flatten();return}}
+  for(const s of scenes){const r=s.getBoundingClientRect();const p=F?(s.classList.contains('hero')?0:1):RM?1:clamp(-r.top/Math.max(1,r.height-vh));s.style.setProperty('--p',p.toFixed(4));
   if(s.hasAttribute('data-words')){const n=spans.length,t=p*1.15*n;spans.forEach((w,i)=>{w.style.opacity=(.14+.86*clamp(t-i)).toFixed(2)})}
   if(s.hasAttribute('data-tiles')){s.style.setProperty('--q0',clamp(p*4).toFixed(3));[...s.querySelectorAll('.tile')].forEach((t,i)=>t.style.setProperty('--q',clamp((p-.08-i*.12)/.3).toFixed(3)))}}};
 let raf=0;const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick()})};
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);tick();
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}}),{threshold:.3});
 document.querySelectorAll('.st div').forEach(d=>io2.observe(d));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{window.ymTrack&&window.ymTrack('cta-make-yours',{where:b.closest('.hnav')?'top':'steps'});const t=document.getElementById('make-yours');if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{flatten();window.ymTrack&&window.ymTrack('cta-make-yours',{where:b.closest('.hnav')?'top':'steps'});const t=document.getElementById('make-yours');if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}));
 }
 </script>
 </body>
